@@ -7,3 +7,6 @@ BOUNTY_BRIEF.md
 video-src/out/
 *.log
 COLLISION_NOTE_FROM_TRAPLINE.md
+
+# raw Firebase console export (never commit)
+.firebase-config-raw.json

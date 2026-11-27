@@ -7,7 +7,8 @@ export function findingsBullets(audit) {
 
 export function explainPrompt(redactedBill, audit) {
   return `You are a patient advocate. Explain this medical bill to the patient in plain English (8th-grade reading level).
-Use at most 6 short bullet points. Mention what each problem means and the single most important next step.
+Use at most 6 short bullet points, each starting with "• ". Plain text only: no markdown, no asterisks.
+Mention what each problem means and the single most important next step.
 Do not invent facts or numbers. Keep placeholders like [NAME_1] exactly as written.
 
 BILL (identifiers redacted):
@@ -18,8 +19,8 @@ ${findingsBullets(audit)}
 Potential savings: ${fmt(audit.potentialSavings)}`;
 }
 
-export function letterPrompt(redactedBill, bill, audit) {
-  return `Write a firm, polite billing dispute letter from the patient to ${bill.provider || 'the provider'}'s billing office.
+export function letterPrompt(redactedBill, bill, audit, today) {
+  return `Write a firm, polite billing dispute letter from the patient to ${bill.provider || 'the provider'}'s billing office.${today ? `\nDate the letter ${today}.` : ''}
 Rules: keep placeholders like [NAME_1], [ACCOUNT_1], [ADDRESS_1] exactly as written (they are filled in later on the patient's device).
 Reference each finding below with the amounts, request a corrected itemized bill, and ask that the account be put on hold (no collections) while it is reviewed.
 Cite the No Surprises Act only where a finding says so. Under 300 words. Plain text, no markdown.

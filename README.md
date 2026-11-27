@@ -8,7 +8,11 @@ BillShield checks a hospital or doctor bill for duplicate charges, math errors, 
 - The **cloud** (`PREFER_IN_CLOUD`) only ever sees a **tokenised** copy, such as `[NAME_1]` or `[MEMBER_ID_1]`. A code-level guard throws before any cloud-eligible request that still contains a known identifier.
 - Real values are restored **locally** in the model's output, so the dispute letter is ready to send.
 
-> Built for **#BuildHybridAI 2026** (Web / Chrome platform). Live demo: **https://mogzz2008.github.io/billshield/** · MIT licensed.
+> Built for **#BuildHybridAI 2026** (Web / Chrome platform). Live demo: **https://mogzz2008.github.io/billshield/** · Apache-2.0 licensed.
+>
+> The live site makes **real Firebase AI Logic calls** (Gemini Developer API, `gemini-3.5-flash-lite`) through the free Spark-plan project `billshield-hybrid-ai`. Every request it sends contains redacted text only; the Chrome test suite inspects the actual network requests to prove it.
+
+🎬 Demo video: [`docs/billshield-demo.mp4`](docs/billshield-demo.mp4) (1:55, narrated).
 
 ![BillShield results](docs/screenshots/02-er-results.png)
 
@@ -34,7 +38,14 @@ Most people never use these rights. The obvious AI fix is "paste your bill into 
 
 The **Privacy ledger** shows, for every AI step, the mode that was requested and where the step actually ran (the SDK's `response.inferenceSource`: `on_device` / `in_cloud`). It also shows how many identifiers left the device, and that number is always **0**.
 
-If no model is reachable (no Gemini Nano and no Firebase project), BillShield still works on its **local tier**: the rule audit, the PHI firewall, and a deterministic explanation and letter template. Each output is labelled with where it came from.
+### A UI that shows the hybrid routing as it happens
+
+- A pulsing **Hybrid routing** badge in the header lights up while a model runs, with live latency meters for **on-device** vs **cloud Gemini**.
+- A **5-step scan bar** (Parse → PHI firewall → Name sweep → Explain → Letter) tracks each audit.
+- Savings and issue counts **count up**; flagged items slide in one after another and lift on hover; the results card pops when the audit and letter are done.
+- Buttons give tactile press feedback ("Copied ✓"). All motion is turned off for users who set *prefers-reduced-motion*.
+
+If no model is reachable (no Gemini Nano and no network), BillShield still works on its **local tier**: the rule audit, the PHI firewall, and a deterministic explanation and letter template. Each output is labelled with where it came from.
 
 ## How Firebase AI Logic is used (code pointers)
 
@@ -72,7 +83,7 @@ npm run build      # bundles src/ → public/app.js (esbuild)
 npm run serve      # http://localhost:5173
 ```
 
-Without Firebase configured, the app runs its local tier. To turn on hybrid AI:
+[`public/firebase-config.js`](public/firebase-config.js) is already wired to the live project `billshield-hybrid-ai` (web config values are public identifiers, not secrets). Open the app with **`?local=1`** to skip Firebase and run the local tier only. To use your own project:
 
 1. Create a free Firebase project, then open **AI Services → AI Logic → Get started** and choose the **Gemini Developer API** (no billing needed).
 2. Register a **Web app** and paste its config into [`public/firebase-config.js`](public/firebase-config.js).
@@ -91,24 +102,29 @@ Without Firebase configured, the app runs its local tier. To turn on hybrid AI:
 ```bash
 npm test             # 24 unit tests: redaction, parser, audit rules, hybrid routing, PHI guard
 npm run lint         # ESLint, 0 problems
-npm run qa:browser   # 29 Chrome end-to-end checks + screenshots in docs/screenshots/
+npm run qa:browser   # 46 Chrome end-to-end checks (incl. live Firebase AI Logic calls) + screenshots
 ```
 
-The Chrome suite runs in two configurations:
+The Chrome suite runs in four configurations:
 
-- **Local tier**, with no model.
+- **Live Firebase AI Logic**: real `generateContent` calls to Gemini. It checks for HTTP 200, a cloud-generated letter restored with real names on the device, **zero identifiers in the request bodies actually sent over the network**, the telemetry meter, scan bar and staggered reveal, and 0 console errors.
+- **Local tier** (`?local=1`), with no model.
 - A **routing harness** that stands in for Firebase AI Logic's `GenerativeModel` on a Gemini Nano-capable device (`PREFER/ONLY_ON_DEVICE` → `on_device`, `PREFER_IN_CLOUD` → `in_cloud`).
 
 The harness records every prompt so the test can assert that **no identifier appears in any cloud-eligible prompt**. It also checks that long bills move the explanation to the cloud, and that cloud output is restored with real names locally.
+
+- **Mobile** (390×844), live: no horizontal overflow, 0 console errors.
 
 ## Screenshots
 
 | | |
 |---|---|
 | ![Start](docs/screenshots/01-start.png) | ![ER audit](docs/screenshots/02-er-results.png) |
+| ![Live scan in progress](docs/screenshots/07-live-scan-in-progress.png) | ![Live Gemini letter + privacy ledger](docs/screenshots/06-live-gemini-letter-and-ledger.png) |
 | ![Good Faith Estimate dispute](docs/screenshots/03-gfe-dispute.png) | ![Hybrid routing (test harness)](docs/screenshots/04-hybrid-routing-test-harness.png) |
+| ![Offline local tier](docs/screenshots/08-local-tier-fallback.png) | ![Mobile](docs/screenshots/05-mobile.png) |
 
-`04` was captured with the routing test harness (labelled "Model: test harness" in the header).
+`01`, `02`, `03`, `05`, `06` and `07` show real live Firebase AI Logic calls. `04` was captured with the routing test harness that simulates a Gemini Nano device (labelled "Model: test harness" in the header). `08` is the offline local tier.
 
 ## Sample data
 
@@ -122,4 +138,4 @@ The three sample statements in [`src/samples.js`](src/samples.js) are **syntheti
 
 ## License
 
-[MIT](LICENSE) © 2026 Mohammad Hoque
+[Apache License 2.0](LICENSE) © 2026 Mohammad Hoque

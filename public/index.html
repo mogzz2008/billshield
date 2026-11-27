@@ -23,6 +23,12 @@
       <span id="chip-appcheck" class="chip off"></span>
       <span id="chip-rc" class="chip off"></span>
     </div>
+    <div id="telemetry" class="telemetry" aria-live="polite" title="Hybrid routing telemetry: last latency per inference source">
+      <span class="pulse" aria-hidden="true"></span>
+      <span class="t-label">Hybrid routing</span>
+      <span class="meter"><span class="m-name">On-device</span><span class="m-bar"><i id="tm-local"></i></span><b id="tm-local-ms">–</b></span>
+      <span class="meter"><span class="m-name">Cloud Gemini</span><span class="m-bar cloud"><i id="tm-cloud"></i></span><b id="tm-cloud-ms">–</b></span>
+    </div>
   </header>
 
   <main class="grid">
@@ -34,6 +40,13 @@
         <label for="bill" class="sr">Bill text</label>
         <textarea id="bill" spellcheck="false" placeholder="Statement Date: …&#10;Patient: …&#10;09/14/2026  99285  ER visit …  $1,840.00"></textarea>
         <button id="run" type="submit">Audit my bill</button>
+        <div id="scan" class="scan" hidden>
+          <div class="scan-bar"><i id="scan-fill"></i></div>
+          <ol class="scan-steps">
+            <li data-step="parse">Parse</li><li data-step="firewall">PHI firewall</li><li data-step="names">Name sweep</li><li data-step="explain">Explain</li><li data-step="letter">Letter</li>
+          </ol>
+          <p id="scan-label" class="scan-label">Scanning bill…</p>
+        </div>
       </form>
       <div class="how">
         <h3>How the hybrid works</h3>
@@ -48,7 +61,7 @@
     </section>
 
     <section id="results" class="results" hidden>
-      <div class="card hero">
+      <div class="card hero" id="hero">
         <div><span class="k">Potential savings</span><span id="savings" class="v big">$0.00</span></div>
         <div><span class="k">Issues found</span><span id="finding-count" class="v">0</span></div>
         <div><span class="k">Dispute deadline</span><span id="deadline" class="v small">None found</span></div>
@@ -84,7 +97,7 @@
       </div>
     </section>
   </main>
-  <footer>BillShield is not legal or medical advice. No Surprises Act rules: <a href="https://www.cms.gov/medical-bill-rights" target="_blank" rel="noopener">cms.gov/medical-bill-rights</a> · Help Desk 1-800-985-3059 · <a href="https://github.com/mogzz2008/billshield" target="_blank" rel="noopener">Source (MIT)</a></footer>
+  <footer>BillShield is not legal or medical advice. No Surprises Act rules: <a href="https://www.cms.gov/medical-bill-rights" target="_blank" rel="noopener">cms.gov/medical-bill-rights</a> · Help Desk 1-800-985-3059 · <a href="https://github.com/mogzz2008/billshield" target="_blank" rel="noopener">Source (Apache-2.0)</a></footer>
   <script src="firebase-config.js"></script>
   <script type="module" src="app.js"></script>
 </body>
