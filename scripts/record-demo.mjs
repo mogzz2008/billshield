@@ -25,9 +25,10 @@ const browser = await puppeteer.launch({
 const page = (await browser.pages())[0] || (await browser.newPage());
 await page.goto(base, { waitUntil: 'networkidle0' });
 await page.waitForSelector('body[data-ready="1"]');
+await page.mouse.move(1279, 719);
 await new Promise((r) => setTimeout(r, 800));
 
-const ff = spawn('ffmpeg', ['-y', '-f', 'x11grab', '-video_size', '1280x720', '-framerate', '30', '-i', `${DISPLAY}.0`, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '16', '-pix_fmt', 'yuv420p', `${OUT}screen.mp4`], { stdio: ['pipe', 'ignore', 'ignore'] });
+const ff = spawn('ffmpeg', ['-y', '-f', 'x11grab', '-draw_mouse', '0', '-video_size', '1280x720', '-framerate', '30', '-i', `${DISPLAY}.0`, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '16', '-pix_fmt', 'yuv420p', `${OUT}screen.mp4`], { stdio: ['pipe', 'ignore', 'ignore'] });
 await new Promise((r) => setTimeout(r, 700));
 const t0 = Date.now();
 const starts = {};
@@ -44,7 +45,10 @@ const scrollTo = (sel, offset = 70) =>
   );
 const highlight = (sel) =>
   page.evaluate((s) => {
-    document.querySelectorAll('.demo-hl').forEach((e) => e.classList.remove('demo-hl'));
+    document.querySelectorAll('.demo-hl').forEach((e) => {
+      e.classList.remove('demo-hl');
+      e.style.boxShadow = '';
+    });
     const el = document.querySelector(s);
     if (el) {
       el.classList.add('demo-hl');
@@ -62,9 +66,11 @@ async function scene(id, fn) {
 }
 async function audit(sample) {
   await page.click(`.sample[data-sample="${sample}"]`);
+  await page.mouse.move(1279, 719);
   await sleep(700);
   await page.evaluate(() => delete document.body.dataset.audited);
   await page.click('#run');
+  await page.mouse.move(1279, 719);
   await page.waitForSelector('body[data-audited="1"]');
 }
 
@@ -149,6 +155,7 @@ await scene('s8', async () => {
   });
   await page.goto(base, { waitUntil: 'networkidle0' });
   await page.waitForSelector('body[data-ready="1"]');
+  await page.mouse.move(1279, 719);
   await highlight('#chip-cloud');
   await sleep(1500);
   await unhighlight();
