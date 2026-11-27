@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BillShield · Private hybrid-AI medical bill auditor</title>
+  <meta name="description" content="Audit a medical bill for duplicate charges, math errors and No Surprises Act violations. Your health data never leaves your device: Firebase AI Logic routes work between on-device Gemini Nano and the cloud." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 4 7v8c0 7 5 12.5 12 15 7-2.5 12-8 12-15V7z' fill='%230f766e'/><path d='m11 16 4 4 7-8' stroke='white' stroke-width='3' fill='none'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M16 2 4 7v8c0 7 5 12.5 12 15 7-2.5 12-8 12-15V7z" fill="#0f766e"/><path d="m11 16 4 4 7-8" stroke="#fff" stroke-width="3" fill="none"/></svg>
+      <div>
+        <h1>BillShield</h1>
+        <p class="tag">Your medical bill, audited. Your health data never leaves this device.</p>
+      </div>
+    </div>
+    <div class="chips" aria-label="AI status">
+      <span id="chip-device" class="chip off">Gemini Nano: checking…</span>
+      <span id="chip-cloud" class="chip off">Firebase AI Logic: checking…</span>
+      <span id="chip-appcheck" class="chip off"></span>
+      <span id="chip-rc" class="chip off"></span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card input">
+      <h2>1 · Paste your bill</h2>
+      <p class="hint">Paste the text of a hospital or doctor statement, or try a sample. Names, birthdays, member IDs, addresses and phone numbers are scrubbed <em>before</em> anything can reach the cloud.</p>
+      <div id="samples" class="samples"></div>
+      <form id="audit-form">
+        <label for="bill" class="sr">Bill text</label>
+        <textarea id="bill" spellcheck="false" placeholder="Statement Date: …&#10;Patient: …&#10;09/14/2026  99285  ER visit …  $1,840.00"></textarea>
+        <button id="run" type="submit">Audit my bill</button>
+      </form>
+      <div class="how">
+        <h3>How the hybrid works</h3>
+        <ol>
+          <li><b>PHI firewall</b> (local code) tokenises identifiers.</li>
+          <li><b>Name sweep</b> reads the raw bill with <code>ONLY_ON_DEVICE</code> Gemini Nano. It can never fall back to the cloud.</li>
+          <li><b>Explanation</b> uses <code>PREFER_ON_DEVICE</code>; long bills switch to the cloud (threshold from Remote Config).</li>
+          <li><b>Dispute letter</b> uses <code>PREFER_IN_CLOUD</code> on redacted text; real names are restored on your device.</li>
+          <li>A guard blocks any cloud-eligible prompt that still contains a known identifier.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="card hero">
+        <div><span class="k">Potential savings</span><span id="savings" class="v big">$0.00</span></div>
+        <div><span class="k">Issues found</span><span id="finding-count" class="v">0</span></div>
+        <div><span class="k">Dispute deadline</span><span id="deadline" class="v small">None found</span></div>
+      </div>
+
+      <div class="card">
+        <h2>2 · What's wrong</h2>
+        <ul id="findings" class="findings"></ul>
+      </div>
+
+      <div class="card">
+        <div class="row"><h2>3 · What could ever leave your device</h2><span id="phi-count" class="pill"></span></div>
+        <pre id="redacted" class="redacted"></pre>
+      </div>
+
+      <div class="card">
+        <div class="row"><h2>4 · In plain English</h2><span id="explain-src" class="src"></span></div>
+        <div id="explain" class="explain"></div>
+      </div>
+
+      <div class="card">
+        <div class="row"><h2>5 · Your dispute letter</h2><span id="letter-src" class="src"></span></div>
+        <textarea id="letter" class="letter" spellcheck="true" aria-label="Dispute letter"></textarea>
+        <div class="actions"><button id="copy-letter" type="button" class="ghost">Copy</button><button id="download-letter" type="button" class="ghost">Download .txt</button></div>
+      </div>
+
+      <div class="card">
+        <div class="row"><h2>Privacy ledger</h2><span id="firewall-summary" class="pill ok"></span></div>
+        <div class="tablewrap"><table id="ledger">
+          <thead><tr><th>AI step</th><th>Firebase AI Logic mode</th><th>Ran on</th><th>Prompt chars</th><th>Identifiers sent</th><th>Time</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+  <footer>BillShield is not legal or medical advice. No Surprises Act rules: <a href="https://www.cms.gov/medical-bill-rights" target="_blank" rel="noopener">cms.gov/medical-bill-rights</a> · Help Desk 1-800-985-3059 · <a href="https://github.com/mogzz2008/billshield" target="_blank" rel="noopener">Source (MIT)</a></footer>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "billshield",
+  "version": "1.0.0",
+  "description": "BillShield: a privacy-first hybrid AI medical-bill auditor. PHI stays on-device; Firebase AI Logic routes work between Gemini Nano and the cloud.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "build": "esbuild src/main.js --bundle --format=esm --minify --sourcemap --outfile=public/app.js",
+    "lint": "eslint .",
+    "serve": "node scripts/serve.mjs",
+    "qa:browser": "node scripts/qa-browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}

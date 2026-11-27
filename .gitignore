@@ -1,0 +1,9 @@
+node_modules/
+public/app.js
+public/app.js.map
+# internal working docs (never public)
+SUBMISSION.md
+BOUNTY_BRIEF.md
+video-src/out/
+*.log
+COLLISION_NOTE_FROM_TRAPLINE.md
